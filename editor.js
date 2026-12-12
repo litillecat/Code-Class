@@ -302,6 +302,80 @@ backBtn.addEventListener("click", function () {
     window.location.href = "./index.html";
 });
 
+// اختصارات الأستاذ: كل وسوم HTML
+const shortcutGroups = {
+    "هيكل الصفحة": "!DOCTYPE html head title base link meta style body",
+    "الأقسام": "header nav main section article aside footer h1 h2 h3 h4 h5 h6 hgroup address search div",
+    "النصوص": "p span a br hr strong em b i u s mark small sub sup blockquote q cite abbr dfn code pre kbd samp var time data del ins bdi bdo wbr ruby rt rp",
+    "القوائم": "ul ol li dl dt dd menu",
+    "الجداول": "table caption thead tbody tfoot tr th td colgroup col",
+    "النماذج": "form label input textarea button select option optgroup datalist fieldset legend output progress meter",
+    "الوسائط": "img picture source figure figcaption audio video track iframe embed object map area svg math canvas",
+    "أخرى": "details summary dialog script noscript template slot"
+};
+
+// وسوم لها خصائص أساسية (| تحدد مكان المؤشر)
+const snippets = {
+    "!DOCTYPE": "<!DOCTYPE html>|",
+    a: '<a href="|"></a>',
+    img: '<img src="|" alt="">',
+    link: '<link rel="stylesheet" href="|">',
+    meta: '<meta charset="UTF-8">|',
+    base: '<base href="|">',
+    input: '<input type="text|">',
+    source: '<source src="|">',
+    track: '<track src="|">',
+    embed: '<embed src="|">',
+    iframe: '<iframe src="|"></iframe>',
+    object: '<object data="|"></object>',
+    audio: '<audio src="|" controls></audio>',
+    video: '<video src="|" controls></video>'
+};
+
+function insertShortcut(tag) {
+    const start = codeInput.selectionStart;
+    const end = codeInput.selectionEnd;
+    const selected = codeInput.value.substring(start, end);
+
+    const template = snippets[tag] ||
+        (voidTags.includes(tag) ? `<${tag}>|` : `<${tag}>|</${tag}>`);
+
+    const [first, last] = template.split("|");
+
+    // النص المحدد يدخل بين وسم الفتح والإغلاق
+    const keep = last.startsWith("</");
+    const text = keep ? first + selected + last : first + last;
+
+    codeInput.setRangeText(text, start, end, "end");
+
+    const cursor = start + first.length + (keep ? selected.length : 0);
+
+    codeInput.focus();
+    codeInput.setSelectionRange(cursor, cursor);
+
+    updateEditor();
+}
+
+const shortcuts = document.getElementById("shortcuts");
+
+if (sessionStorage.getItem("codeClassStudent") === "استاذ") {
+    shortcuts.hidden = false;
+
+    shortcuts.innerHTML = Object.entries(shortcutGroups)
+        .map(([title, tags]) => `
+            <h3>${title}</h3>
+            <div dir="ltr">${tags.split(" ").map(tag =>
+                `<button type="button" data-tag="${tag}">&lt;${tag}&gt;</button>`
+            ).join("")}</div>`
+        ).join("");
+}
+
+shortcuts.addEventListener("click", function (event) {
+    const button = event.target.closest("[data-tag]");
+
+    if (button) insertShortcut(button.dataset.tag);
+});
+
 // تشغيل المحرر عند فتح الصفحة
 codeInput.value = loadCode() ?? defaultCode;
 
