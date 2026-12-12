@@ -123,6 +123,7 @@ function updateEditor() {
     ).join("");
 
     updateSuggestions();
+    saveCode();
 }
 
 // مزامنة التمرير
@@ -133,8 +134,35 @@ codeInput.addEventListener("scroll", function () {
     lineNumbers.scrollTop = codeInput.scrollTop;
 });
 
-// تحديث عند الكتابة
-codeInput.addEventListener("input", updateEditor);
+// حفظ كود كل طالب في المتصفح
+const storageKey =
+    "codeClassCode:" +
+    (sessionStorage.getItem("codeClassStudent") || "guest");
+
+function saveCode() {
+    try {
+        localStorage.setItem(storageKey, codeInput.value);
+    } catch (error) {
+        // التخزين غير متاح
+    }
+}
+
+function loadCode() {
+    try {
+        return localStorage.getItem(storageKey);
+    } catch (error) {
+        return null;
+    }
+}
+
+// تحديث عند الكتابة (يعمل أيضًا مع لوحة مفاتيح الجوال)
+codeInput.addEventListener("input", function (event) {
+    if (event.data === ">") {
+        autoCloseTag();
+    }
+
+    updateEditor();
+});
 
 // الإكمال التلقائي للوسوم
 function autoCloseTag() {
@@ -191,10 +219,6 @@ codeInput.addEventListener("keydown", function (event) {
         this.selectionStart = this.selectionEnd = start + 4;
 
         updateEditor();
-    }
-
-    if (event.key === ">") {
-        setTimeout(autoCloseTag, 0);
     }
 });
 
@@ -279,8 +303,8 @@ backBtn.addEventListener("click", function () {
 });
 
 // تشغيل المحرر عند فتح الصفحة
-codeInput.value = defaultCode;
+codeInput.value = loadCode() ?? defaultCode;
 
 updateEditor();
 
-previewFrame.srcdoc = defaultCode;
+previewFrame.srcdoc = codeInput.value;
