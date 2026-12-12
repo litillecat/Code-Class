@@ -1,0 +1,278 @@
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    background: #0b1120;
+    color: #e5e7eb;
+    font-family: Arial, sans-serif;
+}
+
+.topbar {
+    padding: 18px;
+    background: #111b2e;
+    border-bottom: 1px solid #26354c;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+}
+
+.topbar h1 {
+    margin: 0;
+    font-size: 20px;
+}
+
+.topbar h1 span {
+    color: #38bdf8;
+}
+
+.topbar p {
+    color: #94a3b8;
+    margin: 6px 0 0;
+    font-size: 12px;
+}
+
+.status {
+    color: #4ade80;
+    font-size: 12px;
+}
+
+main {
+    max-width: 1200px;
+    margin: auto;
+    padding: 16px;
+}
+
+.top-actions {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+}
+
+.action-group {
+    display: flex;
+    gap: 8px;
+}
+
+button {
+    border: 0;
+    border-radius: 8px;
+    padding: 11px 16px;
+    background: #0284c7;
+    color: white;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+button.secondary {
+    background: #334155;
+}
+
+button.reset {
+    background: #475569;
+}
+
+button:active {
+    opacity: 0.8;
+}
+
+.editor-panel,
+.preview-panel {
+    background: #111b2e;
+    border: 1px solid #26354c;
+    border-radius: 12px;
+    overflow: hidden;
+    margin-bottom: 18px;
+}
+
+.panel-title {
+    padding: 13px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    border-bottom: 1px solid #26354c;
+    font-size: 13px;
+}
+
+.file-name {
+    color: #94a3b8;
+}
+
+.live-label {
+    color: #38bdf8;
+    font-size: 11px;
+}
+
+/* مساحة المحرر */
+
+.workspace {
+    display: flex;
+    position: relative;
+    height: 430px;
+    overflow: hidden;
+    background: #080e19;
+    direction: ltr;
+}
+
+.line-numbers {
+    flex: 0 0 48px;
+    padding: 18px 10px;
+    overflow: hidden;
+    background: #0d1626;
+    color: #64748b;
+    text-align: right;
+    font: 14px/1.7 monospace;
+    user-select: none;
+}
+
+.line-numbers div {
+    height: 23.8px;
+}
+
+.code-area {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    overflow: hidden;
+}
+
+#highlight,
+#codeInput {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    padding: 18px;
+    border: 0;
+    outline: none;
+    font: 14px/1.7 monospace;
+    direction: ltr;
+    text-align: left;
+    white-space: pre;
+    tab-size: 4;
+}
+
+#highlight {
+    overflow: hidden;
+    color: #e2e8f0;
+    pointer-events: none;
+}
+
+#codeInput {
+    resize: none;
+    overflow: auto;
+    background: transparent;
+    color: transparent;
+    caret-color: #ffffff;
+    -webkit-text-fill-color: transparent;
+    z-index: 2;
+}
+
+#codeInput::selection {
+    background: rgba(56, 189, 248, 0.35);
+    -webkit-text-fill-color: transparent;
+}
+
+/* ألوان HTML */
+
+.token-tag {
+    color: #38bdf8;
+}
+
+.token-attr {
+    color: #c084fc;
+}
+
+.token-string {
+    color: #86efac;
+}
+
+.token-comment {
+    color: #64748b;
+}
+
+.token-doctype {
+    color: #fbbf24;
+}
+
+/* الاقتراحات */
+
+.suggestions {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 6px;
+    padding: 8px;
+    background: #0d1626;
+    border-top: 1px solid #26354c;
+}
+
+.suggestions:empty {
+    display: none;
+}
+
+.suggestions button {
+    padding: 7px 12px;
+    background: #1e3a5f;
+    font: 12px monospace;
+}
+
+/* المعاينة */
+
+#previewFrame {
+    display: block;
+    width: 100%;
+    height: 350px;
+    border: 0;
+    background: white;
+}
+
+footer {
+    padding: 18px;
+    text-align: center;
+    color: #64748b;
+    font-size: 11px;
+}
+
+@media (max-width: 600px) {
+
+    .topbar {
+        align-items: flex-start;
+        flex-direction: column;
+    }
+
+    .top-actions {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .top-actions button {
+        width: 100%;
+    }
+
+    .action-group {
+        width: 100%;
+        flex-direction: column;
+    }
+
+    .workspace {
+        height: 350px;
+    }
+
+    #highlight,
+    #codeInput,
+    .line-numbers {
+        font-size: 13px;
+    }
+
+    #previewFrame {
+        height: 300px;
+    }
+}

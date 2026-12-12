@@ -1,0 +1,94 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1120">
+    <title>CODE CLASS EDITOR</title>
+    <link rel="stylesheet" href="editor.css">
+</head>
+<body>
+
+<header class="topbar">
+    <div>
+        <h1>CODE <span>CLASS</span> EDITOR</h1>
+        <p>محرر HTML التعليمي</p>
+    </div>
+    <div class="status">● جاهز للتحرير</div>
+</header>
+
+<main>
+
+    <div class="top-actions">
+        <button id="backBtn" class="secondary" type="button">
+            ← العودة إلى لوحة التحكم
+        </button>
+
+        <div class="action-group">
+            <button id="resetBtn" class="reset" type="button">
+                ↺ إعادة ضبط
+            </button>
+
+            <button id="runBtn" type="button">
+                ▶ تشغيل المعاينة
+            </button>
+        </div>
+    </div>
+
+    <section class="editor-panel">
+
+        <div class="panel-title">
+            <span>⌨️ كتابة HTML</span>
+            <span class="file-name">index.html</span>
+        </div>
+
+        <div class="workspace">
+
+            <div id="lineNumbers" class="line-numbers">1</div>
+
+            <div class="code-area">
+
+                <pre id="highlight" aria-hidden="true"></pre>
+
+                <textarea
+                    id="codeInput"
+                    spellcheck="false"
+                    autocapitalize="off"
+                    autocomplete="off"
+                    autocorrect="off"
+                    aria-label="محرر أكواد HTML"
+                    placeholder="اكتب كود HTML هنا..."
+                ></textarea>
+
+            </div>
+
+        </div>
+
+        <div id="suggestions" class="suggestions"></div>
+
+    </section>
+
+    <section class="preview-panel">
+
+        <div class="panel-title">
+            <span>👁 معاينة الصفحة</span>
+            <span class="live-label">LIVE PREVIEW</span>
+        </div>
+
+        <iframe
+            id="previewFrame"
+            sandbox="allow-scripts"
+            title="معاينة HTML"
+        ></iframe>
+
+    </section>
+
+</main>
+
+<footer>CODE CLASS © 2026</footer>
+
+<script src="editor.js"></script>
+
+</body>
+</html>

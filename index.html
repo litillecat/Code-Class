@@ -1,0 +1,121 @@
+
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta name="theme-color" content="#0b1120">
+    <title>CODE CLASS</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+    <header class="header">
+        <div class="logo">CODE <span>CLASS</span></div>
+        <div class="status">● النظام جاهز</div>
+    </header>
+
+    <main id="homeScreen" class="main">
+
+        <section class="welcome">
+            <p class="subtitle">منصة تعلم البرمجة</p>
+            <h1>مرحباً بك في <span>CODE CLASS</span></h1>
+            <p>ابدأ رحلتك في عالم البرمجة خطوة بخطوة.</p>
+        </section>
+
+        <section class="student">
+            <h2>تسجيل دخول الطالب</h2>
+            <p>اختر اسمك من القائمة للبدء بالتعلم.</p>
+
+            <select id="student">
+                <option value="">اختر اسم الطالب</option>
+            </select>
+
+            <button id="start">دخول إلى المنصة ←</button>
+        </section>
+
+        <footer>CODE CLASS © 2026</footer>
+    </main>
+
+    <section id="dashboard" class="dashboard hidden">
+
+        <div class="dashboard-top">
+            <div>
+                <p class="subtitle">لوحة التحكم الشخصية</p>
+                <h1>أهلاً بك، <span id="studentName">الطالب</span></h1>
+                <p class="muted">رحلتك في تعلم البرمجة تبدأ من هنا.</p>
+            </div>
+
+            <button id="backButton" class="back-button">
+                تسجيل الخروج
+            </button>
+        </div>
+
+        <div class="stats">
+
+            <div class="stat-card">
+                <h3>الدروس المكتملة</h3>
+                <strong>0</strong>
+                <p>واصل التعلم لتحقيق إنجازاتك.</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>المستوى</h3>
+                <strong>1</strong>
+                <p>بداية رحلة البرمجة.</p>
+            </div>
+
+            <div class="stat-card">
+                <h3>المسارات المتاحة</h3>
+                <strong>1</strong>
+                <p>مسار HTML متاح حاليًا.</p>
+            </div>
+
+        </div>
+
+        <h2 class="section-title">المسارات التعليمية</h2>
+
+        <div class="courses">
+
+            <div class="course-card">
+                <div class="course-icon">HTML</div>
+
+                <h2>تعلم HTML</h2>
+
+                <p>
+                    تعلم بناء صفحات الويب وكتابة الأكواد
+                    وإنشاء صفحاتك الأولى بنفسك.
+                </p>
+
+                <span class="course-status">● متاح للتعلم</span>
+
+                <button id="openEditor" class="course-launch">
+                    افتح محرر HTML ←
+                </button>
+            </div>
+
+            <div class="course-card locked">
+                <div class="course-icon">PY</div>
+
+                <h2>تعلم Python</h2>
+
+                <p>
+                    تعرّف على لغة Python وتعلم أساسيات
+                    البرمجة من خلالها.
+                </p>
+
+                <span class="course-status">🔒 متاح مستقبلاً</span>
+            </div>
+
+        </div>
+
+        <footer>
+            CODE CLASS © 2026 — تعلم اليوم، واصنع المستقبل.
+        </footer>
+
+    </section>
+
+    <script src="script.js"></script>
+
+</body>
+</html>
