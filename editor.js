@@ -13,8 +13,17 @@ const highlight = document.getElementById("highlight");
 const lineNumbers = document.getElementById("lineNumbers");
 const suggestions = document.getElementById("suggestions");
 
+// وضع التحدي
+const studentKey =
+    sessionStorage.getItem("codeClassStudent") || "guest";
+
+const attempt =
+    new URLSearchParams(location.search).has("challenge")
+        ? getAttempt(studentKey)
+        : null;
+
 // الكود الافتراضي
-const defaultCode = `<!DOCTYPE html>
+let defaultCode = `<!DOCTYPE html>
 <html lang="ar" dir="rtl">
 <head>
     <meta charset="UTF-8">
@@ -136,8 +145,22 @@ codeInput.addEventListener("scroll", function () {
 
 // حفظ كود كل طالب في المتصفح
 const storageKey =
-    "codeClassCode:" +
-    (sessionStorage.getItem("codeClassStudent") || "guest");
+    "codeClassCode:" + studentKey +
+    (attempt ? ":" + attempt.day : "");
+
+// التحدي يبدأ بصفحة فارغة
+if (attempt) {
+    defaultCode = `<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <title>تحدي اليوم</title>
+</head>
+<body>
+
+</body>
+</html>`;
+}
 
 function saveCode() {
     try {
@@ -375,6 +398,54 @@ shortcuts.addEventListener("click", function (event) {
 
     if (button) insertShortcut(button.dataset.tag);
 });
+
+// شريط التحدي
+if (attempt) {
+    const challenge = challengeFor(attempt.day);
+    const state = document.getElementById("challengeState");
+    const submitBtn = document.getElementById("submitBtn");
+    let done = attempt.done;
+    let message = "";
+
+    document.getElementById("challengeBar").hidden = false;
+    document.getElementById("challengeTitle").textContent = "🏆 " + challenge.title;
+    document.getElementById("challengeTask").textContent = challenge.task;
+
+    const tick = () => {
+        const over = timeLeft(attempt) === "00:00:00";
+
+        submitBtn.hidden = done || over;
+        state.textContent = done
+            ? "✅ أحسنت! أنجزت التحدي."
+            : over
+                ? "⌛ انتهى الوقت."
+                : "⏱ " + timeLeft(attempt) + message;
+    };
+
+    submitBtn.addEventListener("click", () => {
+        const latest = getAttempt(studentKey);
+
+        if (!latest || latest.done || timeLeft(latest) === "00:00:00") return tick();
+
+        const missing = missingTags(codeInput.value, challenge.rules);
+
+        previewFrame.srcdoc = codeInput.value;
+
+        if (missing.length) {
+            message = " — ينقصك: " + missing.join("، ");
+        } else {
+            done = true;
+            writeData("codeClassChallenge:" + studentKey, { ...latest, done: true });
+            const progress = addLevel(studentKey, true);
+            alert("مبروك! صار مستواك " + progress.level);
+        }
+
+        tick();
+    });
+
+    tick();
+    setInterval(tick, 1000);
+}
 
 // تشغيل المحرر عند فتح الصفحة
 codeInput.value = loadCode() ?? defaultCode;

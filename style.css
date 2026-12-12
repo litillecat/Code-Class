@@ -580,3 +580,21 @@ footer {
         grid-template-columns: 1fr;
     }
 }
+
+/* التحدي ولوحة الأستاذ */
+
+.panel-box {
+    margin-bottom: 45px;
+    padding: 25px;
+    background: #142138;
+    border: 1px solid #29476b;
+    border-radius: 15px;
+}
+
+.panel-box > * {
+    margin-bottom: 12px;
+}
+
+#studentList button {
+    margin-top: 10px;
+}

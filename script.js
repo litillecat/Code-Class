@@ -34,8 +34,99 @@ students.forEach(name => {
     student.appendChild(option);
 });
 
+const challengeBox = document.getElementById("challengeBox");
+const teacherBox = document.getElementById("teacherBox");
+const challengeButton = document.getElementById("challengeButton");
+const command = document.getElementById("command");
+const studentList = document.getElementById("studentList");
+const commandMessage = document.getElementById("commandMessage");
+
+let currentName = "";
+
+// المستوى وحالة تحدي اليوم
+function renderDashboard() {
+    const progress = getProgress(currentName);
+
+    document.getElementById("levelCount").textContent = progress.level;
+    document.getElementById("completedCount").textContent = progress.completed;
+
+    const isTeacher = currentName === TEACHER;
+
+    teacherBox.classList.toggle("hidden", !isTeacher);
+    challengeBox.classList.toggle("hidden", isTeacher);
+
+    if (isTeacher) return;
+
+    const attempt = getAttempt(currentName);
+    const challenge = challengeFor(attempt ? attempt.day : todayKey());
+    const state = document.getElementById("challengeState");
+
+    document.getElementById("challengeTitle").textContent = challenge.title;
+    document.getElementById("challengeTask").textContent = challenge.task;
+
+    const running = attempt && !attempt.done && timeLeft(attempt) !== "00:00:00";
+
+    challengeButton.classList.toggle("hidden", Boolean(attempt) && !running);
+    challengeButton.textContent = running ? "أكمل التحدي ←" : "ابدأ التحدي ←";
+
+    if (!attempt) {
+        state.textContent = "يبدأ الوقت عند الضغط على الزر.";
+    } else if (attempt.done) {
+        state.textContent = "✅ أنجزت تحدي اليوم. تعال بكرة لتحدي جديد.";
+    } else if (running) {
+        state.textContent = "⏱ الوقت المتبقي: " + timeLeft(attempt);
+    } else {
+        state.textContent = "⌛ انتهى وقت تحدي اليوم. حاول بكرة.";
+    }
+}
+
+setInterval(() => {
+    if (currentName) renderDashboard();
+}, 1000);
+
+challengeButton.addEventListener("click", () => {
+    startAttempt(currentName);
+    window.location.href = "editor.html?challenge=1";
+});
+
+// أمر الأستاذ /lvl
+function renderStudentList() {
+    studentList.innerHTML = "";
+
+    if (!command.value.trim().toLowerCase().startsWith("/lvl")) return;
+
+    students.forEach(name => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = `${name} — مستوى ${getProgress(name).level} ➕`;
+
+        button.addEventListener("click", () => {
+            const progress = addLevel(name, false);
+
+            commandMessage.textContent =
+                `تم رفع مستوى ${name} إلى ${progress.level}`;
+
+            renderStudentList();
+            renderDashboard();
+        });
+
+        studentList.appendChild(button);
+    });
+}
+
+command.addEventListener("input", () => {
+    commandMessage.textContent = "";
+    renderStudentList();
+});
+
 // عرض لوحة التحكم
 function showDashboard(name) {
+    currentName = name;
+    command.value = "";
+    commandMessage.textContent = "";
+    renderStudentList();
+    renderDashboard();
+
     studentName.textContent = name;
 
     homeScreen.classList.add("hidden");
@@ -97,6 +188,7 @@ openEditor.addEventListener("click", () => {
 // تسجيل الخروج
 backButton.addEventListener("click", () => {
     sessionStorage.removeItem("codeClassStudent");
+    currentName = "";
 
     dashboard.classList.add("hidden");
     homeScreen.classList.remove("hidden");
