@@ -1,0 +1,29 @@
+{
+  "rules": {
+    "progress": {
+      ".read": true,
+      "$name": {
+        ".write": "newData.exists() && $name.length < 30",
+        ".validate": "newData.hasChildren(['level', 'completed'])",
+        "level": {
+          ".validate": "newData.isNumber() && newData.val() === (data.exists() ? data.val() + 1 : 2)"
+        },
+        "completed": {
+          ".validate": "newData.isNumber() && (newData.val() === (data.exists() ? data.val() : 0) || newData.val() === (data.exists() ? data.val() + 1 : 1))"
+        },
+        "$other": { ".validate": false }
+      }
+    },
+    "challenge": {
+      ".read": true,
+      "$name": {
+        ".write": "newData.exists() && $name.length < 30",
+        ".validate": "newData.hasChildren(['day', 'start', 'done']) && (!data.exists() || data.child('day').val() !== newData.child('day').val() || (data.child('start').val() === newData.child('start').val() && data.child('done').val() === false))",
+        "day": { ".validate": "newData.isString() && newData.val().length === 10" },
+        "start": { ".validate": "newData.isNumber()" },
+        "done": { ".validate": "newData.isBoolean()" },
+        "$other": { ".validate": false }
+      }
+    }
+  }
+}

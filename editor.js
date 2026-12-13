@@ -422,7 +422,22 @@ if (attempt) {
                 : "⏱ " + timeLeft(attempt) + message;
     };
 
-    submitBtn.addEventListener("click", () => {
+    submitBtn.addEventListener("click", async () => {
+        submitBtn.disabled = true;
+
+        try {
+            await submit();
+        } catch (error) {
+            message = " — تعذر الاتصال، اضغط تسليم مرة ثانية";
+            tick();
+        }
+
+        submitBtn.disabled = false;
+    });
+
+    async function submit() {
+        await sync();
+
         const latest = getAttempt(studentKey);
 
         if (!latest || latest.done || timeLeft(latest) === "00:00:00") return tick();
@@ -434,14 +449,14 @@ if (attempt) {
         if (missing.length) {
             message = " — ينقصك: " + missing.join("، ");
         } else {
+            const progress = await addLevel(studentKey, true);
             done = true;
-            writeData("codeClassChallenge:" + studentKey, { ...latest, done: true });
-            const progress = addLevel(studentKey, true);
+            await save("challenge", studentKey, { ...latest, done: true });
             alert("مبروك! صار مستواك " + progress.level);
         }
 
         tick();
-    });
+    }
 
     tick();
     setInterval(tick, 1000);

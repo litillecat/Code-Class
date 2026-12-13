@@ -84,10 +84,53 @@ setInterval(() => {
     if (currentName) renderDashboard();
 }, 1000);
 
-challengeButton.addEventListener("click", () => {
-    startAttempt(currentName);
-    window.location.href = "editor.html?challenge=1";
+challengeButton.addEventListener("click", async () => {
+    challengeButton.disabled = true;
+
+    try {
+        await startAttempt(currentName);
+
+        const attempt = getAttempt(currentName);
+
+        if (!attempt.done && timeLeft(attempt) !== "00:00:00") {
+            window.location.href = "editor.html?challenge=1";
+        } else {
+            renderDashboard();
+        }
+    } catch (error) {
+        alert("تعذر الاتصال، تأكد من الإنترنت وحاول مرة ثانية");
+    }
+
+    challengeButton.disabled = false;
 });
+
+// جلب المستويات من القاعدة وتحديث الشاشة
+let lastData = "";
+
+async function refresh(force) {
+    const status = document.querySelector(".status");
+
+    try {
+        await sync();
+    } catch (error) {
+        status.textContent = "● لا يوجد اتصال";
+        return;
+    }
+
+    status.textContent = "● النظام جاهز";
+
+    const data = JSON.stringify(cloud);
+
+    if (currentName && (force || data !== lastData)) {
+        lastData = data;
+        renderStudentList();
+        renderDashboard();
+    }
+}
+
+setInterval(() => {
+    if (currentName) refresh(false);
+}, 5000);
 
 // أمر الأستاذ /lvl
 function renderStudentList() {
@@ -100,11 +143,17 @@ function renderStudentList() {
         button.type = "button";
         button.textContent = `${name} — مستوى ${getProgress(name).level} ➕`;
 
-        button.addEventListener("click", () => {
-            const progress = addLevel(name, false);
+        button.addEventListener("click", async () => {
+            button.disabled = true;
 
-            commandMessage.textContent =
-                `تم رفع مستوى ${name} إلى ${progress.level}`;
+            try {
+                const progress = await addLevel(name, false);
+
+                commandMessage.textContent =
+                    `تم رفع مستوى ${name} إلى ${progress.level}`;
+            } catch (error) {
+                commandMessage.textContent = "تعذر الحفظ، حاول مرة ثانية";
+            }
 
             renderStudentList();
             renderDashboard();
@@ -126,6 +175,7 @@ function showDashboard(name) {
     commandMessage.textContent = "";
     renderStudentList();
     renderDashboard();
+    refresh(true);
 
     studentName.textContent = name;
 

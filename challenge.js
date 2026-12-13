@@ -36,40 +36,79 @@ function challengeFor(day) {
     return { title, task, rules };
 }
 
-function readData(key) {
+// قاعدة البيانات المشتركة بين كل الأجهزة
+const DATABASE_URL =
+    "https://code-class-9b432-default-rtdb.europe-west1.firebasedatabase.app";
+
+// نسخة محلية من آخر بيانات وصلت من القاعدة
+let cloud = readCache();
+
+function readCache() {
     try {
-        return JSON.parse(localStorage.getItem(key));
+        const saved = JSON.parse(localStorage.getItem("codeClassCloud"));
+        if (saved) return saved;
     } catch (error) {
-        return null;
+        // التخزين غير متاح
+    }
+
+    return { progress: {}, challenge: {} };
+}
+
+function saveCache() {
+    try {
+        localStorage.setItem("codeClassCloud", JSON.stringify(cloud));
+    } catch (error) {
+        // التخزين غير متاح
     }
 }
 
-function writeData(key, value) {
-    try {
-        localStorage.setItem(key, JSON.stringify(value));
-    } catch (error) {
-        alert("تعذر الحفظ، تأكد من إعدادات المتصفح");
-    }
+async function request(path, value) {
+    const response = await fetch(`${DATABASE_URL}/${path}.json`,
+        value === undefined
+            ? { cache: "no-store" }
+            : { method: "PUT", body: JSON.stringify(value) });
+
+    if (!response.ok) throw new Error("Database " + response.status);
+
+    return response.json();
+}
+
+async function sync() {
+    const [progress, challenge] = await Promise.all([
+        request("progress"),
+        request("challenge")
+    ]);
+
+    cloud = { progress: progress || {}, challenge: challenge || {} };
+    saveCache();
+}
+
+async function save(table, name, value) {
+    await request(`${table}/${encodeURIComponent(name)}`, value);
+    cloud[table][name] = value;
+    saveCache();
 }
 
 function getProgress(name) {
-    return readData("codeClassProgress:" + name) || { level: 1, completed: 0 };
+    return cloud.progress[name] || { level: 1, completed: 0 };
 }
 
-function addLevel(name, challengeDone) {
-    const progress = getProgress(name);
+async function addLevel(name, challengeDone) {
+    await sync();
+
+    const progress = { ...getProgress(name) };
 
     progress.level += 1;
     if (challengeDone) progress.completed += 1;
 
-    writeData("codeClassProgress:" + name, progress);
+    await save("progress", name, progress);
 
     return progress;
 }
 
 // حالة تحدي الطالب (null يعني لم يبدأ تحدي اليوم)
 function getAttempt(name) {
-    const attempt = readData("codeClassChallenge:" + name);
+    const attempt = cloud.challenge[name];
 
     if (!attempt) return null;
 
@@ -79,9 +118,11 @@ function getAttempt(name) {
     return running || attempt.day === todayKey() ? attempt : null;
 }
 
-function startAttempt(name) {
+async function startAttempt(name) {
+    await sync();
+
     if (!getAttempt(name)) {
-        writeData("codeClassChallenge:" + name, {
+        await save("challenge", name, {
             day: todayKey(),
             start: Date.now(),
             done: false
