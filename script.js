@@ -34,8 +34,149 @@ students.forEach(name => {
     student.appendChild(option);
 });
 
+const challengeBox = document.getElementById("challengeBox");
+const teacherBox = document.getElementById("teacherBox");
+const challengeButton = document.getElementById("challengeButton");
+const command = document.getElementById("command");
+const studentList = document.getElementById("studentList");
+const commandMessage = document.getElementById("commandMessage");
+
+let currentName = "";
+
+// المستوى وحالة تحدي اليوم
+function renderDashboard() {
+    const progress = getProgress(currentName);
+
+    document.getElementById("levelCount").textContent = progress.level;
+    document.getElementById("completedCount").textContent = progress.completed;
+
+    const isTeacher = currentName === TEACHER;
+
+    teacherBox.classList.toggle("hidden", !isTeacher);
+    challengeBox.classList.toggle("hidden", isTeacher);
+
+    if (isTeacher) return;
+
+    const attempt = getAttempt(currentName);
+    const challenge = challengeFor(attempt ? attempt.day : todayKey());
+    const state = document.getElementById("challengeState");
+
+    document.getElementById("challengeTitle").textContent = challenge.title;
+    document.getElementById("challengeTask").textContent = challenge.task;
+
+    const running = attempt && !attempt.done && timeLeft(attempt) !== "00:00:00";
+
+    challengeButton.classList.toggle("hidden", Boolean(attempt) && !running);
+    challengeButton.textContent = running ? "أكمل التحدي ←" : "ابدأ التحدي ←";
+
+    if (!attempt) {
+        state.textContent = "يبدأ الوقت عند الضغط على الزر.";
+    } else if (attempt.done) {
+        state.textContent = "✅ أنجزت تحدي اليوم. تعال بكرة لتحدي جديد.";
+    } else if (running) {
+        state.textContent = "⏱ الوقت المتبقي: " + timeLeft(attempt);
+    } else {
+        state.textContent = "⌛ انتهى وقت تحدي اليوم. حاول بكرة.";
+    }
+}
+
+setInterval(() => {
+    if (currentName) renderDashboard();
+}, 1000);
+
+challengeButton.addEventListener("click", async () => {
+    challengeButton.disabled = true;
+
+    try {
+        await startAttempt(currentName);
+
+        const attempt = getAttempt(currentName);
+
+        if (!attempt.done && timeLeft(attempt) !== "00:00:00") {
+            window.location.href = "editor.html?challenge=1";
+        } else {
+            renderDashboard();
+        }
+    } catch (error) {
+        alert("تعذر الاتصال، تأكد من الإنترنت وحاول مرة ثانية");
+    }
+
+    challengeButton.disabled = false;
+});
+
+// جلب المستويات من القاعدة وتحديث الشاشة
+let lastData = "";
+
+async function refresh(force) {
+    const status = document.querySelector(".status");
+
+    try {
+        await sync();
+    } catch (error) {
+        status.textContent = "● لا يوجد اتصال";
+        return;
+    }
+
+    status.textContent = "● النظام جاهز";
+
+    const data = JSON.stringify(cloud);
+
+    if (currentName && (force || data !== lastData)) {
+        lastData = data;
+        renderStudentList();
+        renderDashboard();
+    }
+}
+
+setInterval(() => {
+    if (currentName) refresh(false);
+}, 5000);
+
+// أمر الأستاذ /lvl
+function renderStudentList() {
+    studentList.innerHTML = "";
+
+    if (!command.value.trim().toLowerCase().startsWith("/lvl")) return;
+
+    students.forEach(name => {
+        const button = document.createElement("button");
+        button.type = "button";
+        button.textContent = `${name} — مستوى ${getProgress(name).level} ➕`;
+
+        button.addEventListener("click", async () => {
+            button.disabled = true;
+
+            try {
+                const progress = await addLevel(name, false);
+
+                commandMessage.textContent =
+                    `تم رفع مستوى ${name} إلى ${progress.level}`;
+            } catch (error) {
+                commandMessage.textContent = "تعذر الحفظ، حاول مرة ثانية";
+            }
+
+            renderStudentList();
+            renderDashboard();
+        });
+
+        studentList.appendChild(button);
+    });
+}
+
+command.addEventListener("input", () => {
+    commandMessage.textContent = "";
+    renderStudentList();
+});
+
 // عرض لوحة التحكم
 function showDashboard(name) {
+    currentName = name;
+    command.value = "";
+    commandMessage.textContent = "";
+    renderStudentList();
+    renderDashboard();
+    refresh(true);
+
     studentName.textContent = name;
 
     homeScreen.classList.add("hidden");
@@ -97,6 +238,7 @@ openEditor.addEventListener("click", () => {
 // تسجيل الخروج
 backButton.addEventListener("click", () => {
     sessionStorage.removeItem("codeClassStudent");
+    currentName = "";
 
     dashboard.classList.add("hidden");
     homeScreen.classList.remove("hidden");

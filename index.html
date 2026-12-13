@@ -65,15 +65,15 @@
         <div class="stats">
 
             <div class="stat-card">
-                <h3>الدروس المكتملة</h3>
-                <strong>0</strong>
+                <h3>التحديات المكتملة</h3>
+                <strong id="completedCount">0</strong>
                 <p>واصل التعلم لتحقيق إنجازاتك.</p>
             </div>
 
             <div class="stat-card">
                 <h3>المستوى</h3>
-                <strong>1</strong>
-                <p>بداية رحلة البرمجة.</p>
+                <strong id="levelCount">1</strong>
+                <p>أكمل التحديات ليرتفع مستواك.</p>
             </div>
 
             <div class="stat-card">
@@ -82,6 +82,23 @@
                 <p>مسار HTML متاح حاليًا.</p>
             </div>
 
+        </div>
+
+        <div id="challengeBox" class="panel-box">
+            <p class="subtitle">تحدي اليوم — ساعة ونصف</p>
+            <h2 id="challengeTitle"></h2>
+            <p id="challengeTask" class="muted"></p>
+            <p id="challengeState"></p>
+            <button id="challengeButton" type="button"></button>
+        </div>
+
+        <div id="teacherBox" class="panel-box hidden">
+            <p class="subtitle">لوحة الأستاذ</p>
+            <p class="muted">اكتب /lvl ثم اضغط على الاسم لزيادة مستواه.</p>
+            <input id="command" type="text" dir="ltr" autocomplete="off"
+                autocapitalize="off" placeholder="/lvl" aria-label="أمر الأستاذ">
+            <div id="studentList"></div>
+            <p id="commandMessage"></p>
         </div>
 
         <h2 class="section-title">المسارات التعليمية</h2>
@@ -126,6 +143,7 @@
 
     </section>
 
+    <script src="challenge.js"></script>
     <script src="script.js"></script>
 
 </body>
